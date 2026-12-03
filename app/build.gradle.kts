@@ -15,7 +15,22 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // Committed debug key so every CI run produces the same signer and
+        // updates install over the previous build instead of needing an uninstall.
+        create("stableDebug") {
+            storeFile = file("../keystore/debug.p12")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("stableDebug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
