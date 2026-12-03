@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -72,6 +73,19 @@ class MainActivity : Activity() {
         root.addView(drawing)
         root.addView(buildToolbar())
         setContentView(root)
+
+        // targetSdk 35 enforces edge-to-edge; keep the toolbar above the nav bar.
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom
+            }
+            view.setPadding(0, 0, 0, bottom)
+            insets
+        }
+        root.requestApplyInsets()
     }
 
     private fun dp(value: Int): Int =
